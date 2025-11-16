@@ -1,0 +1,70 @@
+<div class="sm-cdk-root">
+  <div class="preview-canvas fullscreen" #previewCanvas>
+    <img *ngIf="previewImage" [src]="previewImage" alt="preview" class="bg-image" />
+    <div *ngIf="!previewImage" class="placeholder">Select an image to start</div>
+
+    <!-- Top toolbar (embedded) -->
+    <div class="controls-overlay top">
+      <div class="left-group">
+        <label class="file-input-label">
+          <fa-icon [icon]="faImages"></fa-icon>
+          <input type="file" accept="image/*" (change)="onFileSelected($event)" />
+        </label>
+        <button class="tool" (click)="openTextModal()"><fa-icon [icon]="faPlus"></fa-icon></button>
+      </div>
+      <div class="right-group">
+        <button class="tool publish" (click)="publishStory()"><fa-icon [icon]="faCheck"></fa-icon></button>
+      </div>
+    </div>
+
+    <!-- Text layers -->
+    <div *ngFor="let layer of textLayers" class="text-layer-wrapper"
+         [attr.data-layer-id]="layer.id"
+         cdkDrag
+         (cdkDragMoved)="onDragMoved($event, layer)"
+         (cdkDragEnded)="onDragEnded($event, layer)"
+         [ngStyle]="{ 'left.px': renderLeft(layer), 'top.px': renderTop(layer) }">
+      <div class="text-layer" [style.color]="layer.color" [style.fontSize.px]="layer.fontSize">
+        {{ layer.content }}
+      </div>
+    </div>
+
+    <!-- Bottom toolbar removed -->
+
+    <!-- Text Modal (on-canvas) -->
+    <div class="text-modal-backdrop" *ngIf="showTextModal">
+      <div class="text-modal">
+        <div class="text-modal-header">
+          <h3>Add Text</h3>
+          <button class="close-modal" (click)="closeTextModal()">✕</button>
+        </div>
+        <div class="text-modal-body">
+          <textarea [(ngModel)]="inputText" rows="4" placeholder="Enter your text..." class="modal-textarea"></textarea>
+          <div class="modal-controls">
+            <label>Color</label>
+            <input type="color" [(ngModel)]="selectedColor" />
+            <label>Size</label>
+            <input type="range" min="12" max="48" [(ngModel)]="selectedFontSize" />
+          </div>
+          <div class="modal-emoji-strip">
+            <div class="modal-emoji-grid">
+              <button *ngFor="let e of popularEmojis" class="modal-emoji-btn" (click)="addEmoji(e)">{{ e }}</button>
+            </div>
+          </div>
+        </div>
+        <div class="text-modal-actions">
+          <button class="btn btn-secondary" (click)="closeTextModal()">Cancel</button>
+          <button class="btn btn-primary" (click)="confirmAddOrUpdate()">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Side actions (floating) -->
+    <div class="side-actions">
+      <button class="action" title="Cancel" (click)="cancel()"><fa-icon [icon]="faTimes"></fa-icon></button>
+      <button class="action" (click)="publishStory()" [disabled]="isPublishing" title="Publish (✓)">
+            <fa-icon [icon]="faCheck"></fa-icon>
+          </button>
+    </div>
+  </div>
+</div>

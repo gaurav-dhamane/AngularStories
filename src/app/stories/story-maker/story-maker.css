@@ -62,18 +62,18 @@
 }
 
 .preview-canvas {
-  /* width: min(400px, 92vw); */
-  /* aspect-ratio: 9/16; */
-  background: #000; /* small dark background so image edges aren't white */
-  border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+  background: #000;
+  border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.25);
   overflow: hidden;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
+
   height: 100vh;
-  width: 100vw;
+  width: 25vw;
+  margin: 0 auto;
 }
 
 .preview-canvas.empty {
@@ -901,6 +901,10 @@
 
   .builder-header h2 {
     font-size: 24px;
+  }
+  .preview-canvas{
+    width: 100%;
+    height: 100vh;
   }
 }
 

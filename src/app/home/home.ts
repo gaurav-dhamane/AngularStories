@@ -33,4 +33,8 @@ export class home {
     this.router.navigateByUrl('/stories/maker');
   }
 
+  createStoryCdk(): void {
+    this.router.navigateByUrl('/stories/maker-cdk');
+  }
+
 }

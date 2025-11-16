@@ -36,15 +36,16 @@
     </div>
 
     <!-- Legacy text overlay (backward compatibility) -->
-    <div class="text-overlay" 
-         *ngIf="currentStory.textContent && !currentStory.textLayers"
-         [style.color]="currentStory.textColor"
-         [style.font-size.px]="getResponsiveFontSize(currentStory.textFontSize)"
-         [style.top.px]="getAbsoluteTextPosition(currentStory.textPosition).top"
-         [style.left.px]="getAbsoluteTextPosition(currentStory.textPosition).left"
-         [style.text-align]="currentStory.textAlignment">
-      {{ currentStory.textContent }}
-    </div>
+     @if (currentStory.textContent && !currentStory.textLayers) {
+       <div class="text-overlay" 
+            [style.color]="currentStory.textColor"
+            [style.font-size.px]="getResponsiveFontSize(currentStory.textFontSize)"
+            [style.top.px]="getAbsoluteTextPosition(currentStory.textPosition).top"
+            [style.left.px]="getAbsoluteTextPosition(currentStory.textPosition).left"
+            [style.text-align]="currentStory.textAlignment">
+         {{ currentStory.textContent }}
+       </div>
+     }
 
     <!-- Story timestamp -->
     <div class="story-timestamp">
