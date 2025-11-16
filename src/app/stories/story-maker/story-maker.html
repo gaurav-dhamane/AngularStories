@@ -1,0 +1,241 @@
+<div class="story-maker-container">
+  <div class="builder-content">
+    <!-- Preview section with embedded controls -->
+    <div class="preview-section">
+      <div class="preview-canvas" *ngIf="previewImage; else noImage">
+        <img [src]="previewImage" alt="Story preview" class="preview-image">
+        
+        <!-- Display all text layers -->
+        <div *ngFor="let layer of textLayers">
+          <div class="text-overlay" 
+               [appDraggableText]="true"
+               (positionChange)="onTextPositionChange($event)"
+               (click)="selectTextLayer(layer.id)"
+               [class.active]="currentTextLayerId === layer.id"
+               [style.color]="layer.color" 
+               [style.font-size.px]="layer.fontSize"
+               [style.top.%]="layer.position.top"
+               [style.left.%]="layer.position.left"
+               [style.text-align]="layer.alignment"
+               title="Click to edit, drag to move">
+            {{ layer.content }}
+          </div>
+        </div>
+
+        <!-- Embedded Controls Overlay -->
+        <div class="controls-overlay">
+          <!-- Top toolbar -->
+          <div class="toolbar toolbar-top">
+            <!-- <button class="tool-btn" (click)="toggleEmojiPicker()" title="Add emoji">
+              <fa-icon [icon]="faSmile"></fa-icon>
+            </button> -->
+            <button class="tool-btn" (click)="openTextModal()" title="Add text">
+              <fa-icon [icon]="faPlus"></fa-icon>
+            </button>
+            <input type="file" accept="image/*" (change)="onFileSelected($event)" class="file-input-hidden" #fileInput>
+            <button class="tool-btn" (click)="fileInput.click()" title="Change image">
+              <fa-icon [icon]="faImages"></fa-icon>
+            </button>
+          </div>
+
+          <!-- Bottom toolbar -->
+          <div class="toolbar toolbar-bottom">
+            <!-- Text controls -->
+            <div class="text-controls">
+              <!-- Color picker -->
+              <input type="color" [(ngModel)]="selectedColor" class="color-picker-inline" title="Text color">
+              
+              <!-- Font size -->
+              <input type="range" min="12" max="48" [(ngModel)]="selectedFontSize" class="slider-inline" title="Font size">
+              
+              <!-- Alignment -->
+              <div class="alignment-inline">
+                <button class="align-btn-inline" 
+                        [class.active]="currentAlignment === 'left'"
+                        (click)="setTextAlignment('left')"
+                        title="Align Left">L</button>
+                <button class="align-btn-inline" 
+                        [class.active]="currentAlignment === 'center'"
+                        (click)="setTextAlignment('center')"
+                        title="Align Center">C</button>
+                <button class="align-btn-inline" 
+                        [class.active]="currentAlignment === 'right'"
+                        (click)="setTextAlignment('right')"
+                        title="Align Right">R</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Side toolbar -->
+          <div class="toolbar toolbar-side">
+            <button class="position-btn-side" (click)="moveTextUp()" title="Move Up">
+              <fa-icon [icon]="faArrowUp"></fa-icon>
+            </button>
+            <button class="position-btn-side" (click)="moveTextLeft()" title="Move Left">
+              <fa-icon [icon]="faArrowLeft"></fa-icon>
+            </button>
+            <button class="position-btn-side" (click)="moveTextRight()" title="Move Right">
+              <fa-icon [icon]="faArrowRight"></fa-icon>
+            </button>
+            <button class="position-btn-side" (click)="moveTextDown()" title="Move Down">
+              <fa-icon [icon]="faArrowDown"></fa-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Text Modal (on-canvas) + Emoji Picker Popup -->
+        <div class="text-modal-backdrop" *ngIf="showTextModal">
+          <div class="text-modal">
+            <div class="text-modal-header">
+              <h3>{{ currentTextLayer ? 'Edit Text' : 'Add Text' }}</h3>
+              <button class="close-modal" (click)="closeTextModal()">✕</button>
+            </div>
+
+            <div class="text-modal-body">
+              <textarea [(ngModel)]="inputText" rows="4" placeholder="Enter your text..." class="modal-textarea"></textarea>
+
+              <div class="modal-controls">
+                <label>Color</label>
+                <input type="color" [(ngModel)]="selectedColor" />
+
+                <label>Size</label>
+                <input type="range" min="12" max="48" [(ngModel)]="selectedFontSize" />
+              </div>
+
+              <!-- Emoji strip inside modal -->
+              <div class="modal-emoji-strip">
+                <div class="modal-emoji-grid">
+                  <button *ngFor="let emoji of popularEmojis"
+                          class="modal-emoji-btn"
+                          (click)="addEmoji(emoji)">
+                    {{ emoji }}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-modal-actions">
+              <button class="btn btn-secondary" (click)="closeTextModal()">Cancel</button>
+              <button class="btn btn-primary" (click)="confirmAddOrUpdate()">{{ currentTextLayer ? 'Update' : 'Add' }}</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="emoji-picker-popup" *ngIf="showEmojiPicker">
+          <div class="emoji-picker-header">
+            <h4>Add Emoji</h4>
+            <button class="close-emoji-btn" (click)="closeEmojiPicker()">✕</button>
+          </div>
+
+          <!-- Popular Emojis -->
+          <div class="emoji-category">
+            <div class="category-title">Popular</div>
+            <div class="emoji-grid">
+              <button *ngFor="let emoji of popularEmojis" 
+                      class="emoji-btn"
+                      (click)="addEmoji(emoji)"
+                      [textContent]="emoji">
+              </button>
+            </div>
+          </div>
+
+          <!-- Smileys -->
+          <div class="emoji-category">
+            <div class="category-title">Smileys 😀</div>
+            <div class="emoji-grid">
+              <button *ngFor="let emoji of getCategoryEmojis('smileys')" 
+                      class="emoji-btn"
+                      (click)="addEmoji(emoji)"
+                      [textContent]="emoji">
+              </button>
+            </div>
+          </div>
+
+          <!-- Hearts -->
+          <div class="emoji-category">
+            <div class="category-title">Hearts ❤️</div>
+            <div class="emoji-grid">
+              <button *ngFor="let emoji of getCategoryEmojis('hearts')" 
+                      class="emoji-btn"
+                      (click)="addEmoji(emoji)"
+                      [textContent]="emoji">
+              </button>
+            </div>
+          </div>
+
+          <!-- Gestures -->
+          <div class="emoji-category">
+            <div class="category-title">Gestures 👍</div>
+            <div class="emoji-grid">
+              <button *ngFor="let emoji of getCategoryEmojis('gestures')" 
+                      class="emoji-btn"
+                      (click)="addEmoji(emoji)"
+                      [textContent]="emoji">
+              </button>
+            </div>
+          </div>
+
+          <!-- Celebration -->
+          <div class="emoji-category">
+            <div class="category-title">Celebration 🎉</div>
+            <div class="emoji-grid">
+              <button *ngFor="let emoji of getCategoryEmojis('celebration')" 
+                      class="emoji-btn"
+                      (click)="addEmoji(emoji)"
+                      [textContent]="emoji">
+              </button>
+            </div>
+          </div>
+
+          <!-- Symbols -->
+          <div class="emoji-category">
+            <div class="category-title">Symbols ✨</div>
+            <div class="emoji-grid">
+              <button *ngFor="let emoji of getCategoryEmojis('symbols')" 
+                      class="emoji-btn"
+                      (click)="addEmoji(emoji)"
+                      [textContent]="emoji">
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <ng-template #noImage>
+        <div class="preview-canvas empty">
+          <div class="placeholder">
+            <fa-icon [icon]="faPlus"></fa-icon>
+            <p>Upload an image to start</p>
+          </div>
+          <div class="controls-overlay">
+            <div class="toolbar toolbar-top">
+              <input type="file" accept="image/*" (change)="onFileSelected($event)" class="file-input-hidden" #fileInputEmpty>
+              <button class="tool-btn" (click)="fileInputEmpty.click()" title="Upload image">
+                <fa-icon [icon]="faPlus"></fa-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+      
+      <!-- Compact floating actions panel (overlay, mobile-focused) - placed inside preview-section -->
+      <div class="actions-panel">
+        <div class="layers-summary">
+          <label>Layers:</label>
+          <span>{{ textLayers.length }}</span>
+        </div>
+
+        <div class="floating-actions">
+          <button class="icon-btn reset-icon" (click)="cancelToMain()" title="Cancel (X)">
+            <fa-icon [icon]="faTimes"></fa-icon>
+          </button>
+
+          <button class="icon-btn publish-icon" (click)="publishStory()" [disabled]="isPublishing" title="Publish (✓)">
+            <fa-icon [icon]="faCheck"></fa-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

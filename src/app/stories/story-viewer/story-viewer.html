@@ -1,0 +1,68 @@
+<div class="story-viewer-container">
+  <!-- Progress bars -->
+  <div class="story-progress-bars">
+    <div *ngFor="let story of stories; let i = index" 
+         class="progress-bar"
+         [style.width.%]="i === currentStoryIndex ? progressPercentage : (i < currentStoryIndex ? 100 : 0)">
+    </div>
+  </div>
+
+  <!-- Close button -->
+  <button class="close-btn" (click)="closeViewer()" title="Close">
+    <fa-icon [icon]="faTimes"></fa-icon>
+  </button>
+
+  <!-- Delete button -->
+  <button class="delete-btn" (click)="deleteCurrentStory()" title="Delete this story">
+    <fa-icon [icon]="faTrash"></fa-icon>
+  </button>
+
+  <!-- Story content -->
+  <div class="story-content">
+    <img [src]="currentStory.imageData" 
+         (click)="onStoryImageClick($event)"
+         class="story-image"
+         [alt]="'Story ' + (currentStoryIndex + 1)">
+    
+    <!-- Text overlays from all text layers -->
+    <div *ngFor="let layer of currentStory.textLayers"
+         class="text-overlay"
+         [style.color]="layer.color"
+         [style.font-size.px]="getResponsiveFontSize(layer.fontSize)"
+         [style.top.px]="getAbsoluteTextPosition(layer.position).top"
+         [style.left.px]="getAbsoluteTextPosition(layer.position).left"
+         [style.text-align]="layer.alignment">
+      {{ layer.content }}
+    </div>
+
+    <!-- Legacy text overlay (backward compatibility) -->
+    <div class="text-overlay" 
+         *ngIf="currentStory.textContent && !currentStory.textLayers"
+         [style.color]="currentStory.textColor"
+         [style.font-size.px]="getResponsiveFontSize(currentStory.textFontSize)"
+         [style.top.px]="getAbsoluteTextPosition(currentStory.textPosition).top"
+         [style.left.px]="getAbsoluteTextPosition(currentStory.textPosition).left"
+         [style.text-align]="currentStory.textAlignment">
+      {{ currentStory.textContent }}
+    </div>
+
+    <!-- Story timestamp -->
+    <div class="story-timestamp">
+      <p>{{ currentStory.createdAt | date:'short' }}</p>
+    </div>
+  </div>
+
+  <!-- Navigation buttons -->
+  <button class="nav-btn prev-btn" (click)="previousStory()" [disabled]="currentStoryIndex === 0">
+    <fa-icon [icon]="faChevronLeft"></fa-icon>
+  </button>
+  <button class="nav-btn next-btn" (click)="nextStory()" [disabled]="currentStoryIndex === stories.length - 1">
+    <fa-icon [icon]="faChevronRight"></fa-icon>
+  </button>
+
+  <!-- Story counter -->
+  <div class="story-counter">
+    {{ currentStoryIndex + 1 }} / {{ stories.length }}
+  </div>
+</div>
+
